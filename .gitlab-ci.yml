@@ -1,0 +1,30 @@
+default:
+  tags:
+  - ops-gitlab-runner 
+
+stages:
+  - run_script
+
+variables:
+  PROJECT: "<project>"
+  ENVIRONMENT: " "
+  REGION: "us-east-1"
+  DB_PORT: "3306"
+
+create-readonly-db-user:
+  image: 
+    name: amazon/aws-cli
+  stage: run_script
+  when: manual
+  before_script:
+    - yum update -y \
+      && yum install -y python3 jq \
+      && yum clean all
+    - pip3 install --upgrade boto3
+    - pip3 install mysql-connector-python
+    - aws --version
+    - python3 --version
+    - pwd
+  script:
+    - chmod +x create-readonly-db-user.py
+    - python3 create-readonly-db-user.py $PROJECT $ENVIRONMENT $REGION $DB_PORT
